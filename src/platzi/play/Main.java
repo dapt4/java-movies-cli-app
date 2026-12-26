@@ -2,8 +2,10 @@ package platzi.play;
 
 import platzi.play.contenido.Genero;
 import platzi.play.contenido.Pelicula;
+import platzi.play.contenido.ResumenContenido;
 import platzi.play.excepcion.PeliculaExistenteException;
 import platzi.play.plataforma.Plataforma;
+import platzi.play.util.FileUtils;
 import platzi.play.util.ScannerUtils;
 
 import java.util.List;
@@ -16,8 +18,9 @@ public class Main {
     public static final int BUSCAR_POR_TITULO = 3;
     public static final int BUSCAR_POR_GENERO = 4;
     public static final int VER_POPULARES = 5;
-    public static final int ELIMINAR = 6;
-    public static final int SALIR = 7;
+    public static final int REPRODUCIR = 6;
+    public static final int ELIMINAR = 7;
+    public static final int SALIR = 8;
 
     public static void main(String[] args) {
         Plataforma plataforma = new Plataforma(NOMBRE_PLATAFORMA);
@@ -32,8 +35,9 @@ public class Main {
                     3. buscar por titulo
                     4. Buscar por genero
                     5. Ver los 5 populares
-                    6. Eliminar
-                    7. Salir
+                    6. Reproducir
+                    7. Eliminar
+                    8. Salir
                     """
             );
             System.out.println("Opcion elegida: " + opcionElegida);
@@ -51,8 +55,8 @@ public class Main {
                     }
                 }
                 case MOSTRAR_TODO -> {
-                    List<String> titullos = plataforma.getTitulos();
-                    titullos.forEach(System.out::println);
+                    List<ResumenContenido> resumenes = plataforma.getResumenes();
+                    resumenes.forEach(res -> System.out.println(res.toString()));
                 }
                 case BUSCAR_POR_TITULO -> {
                     String nombreBuscado = ScannerUtils.capturarTexto("Nombre del contenido a buscar");
@@ -71,6 +75,15 @@ public class Main {
                         listaGenero.forEach(pelicula -> System.out.println(pelicula.obtenerFichaTecnica() + "\n"));
                     } else {
                         System.out.println("El genero: " + genero + " no existe dentro de " + plataforma.getNombre());
+                    }
+                }
+                case REPRODUCIR -> {
+                    String titulo = ScannerUtils.capturarTexto("Titulo del contenido a reproducir");
+                    Pelicula pelicula = plataforma.buscarPorTitulo(titulo);
+                    if (pelicula != null){
+                        plataforma.reproducir(pelicula);
+                    } else {
+                        System.out.println("No se ha encontrado el contenido " + titulo);
                     }
                 }
                 case ELIMINAR -> {
@@ -94,15 +107,6 @@ public class Main {
     }
 
     private static void cargarPeliculas(Plataforma plataforma) {
-        plataforma.agregar(new Pelicula("shrek", 90, Genero.ANIMADA));
-        plataforma.agregar(new Pelicula("Inception", 140, Genero.CIENCIA_FICCION));
-        plataforma.agregar(new Pelicula("Titanic", 195, Genero.DRAMA, 4.6));
-        plataforma.agregar(new Pelicula("John Wick", 101, Genero.ACCION));
-        plataforma.agregar(new Pelicula("El Conjuro", 112, Genero.TERROR, 3.0));
-        plataforma.agregar(new Pelicula("Coco", 105, Genero.ANIMADA, 4.7));
-        plataforma.agregar(new Pelicula("Interestellar", 169, Genero.CIENCIA_FICCION, 5));
-        plataforma.agregar(new Pelicula("Joker", 122, Genero.DRAMA));
-        plataforma.agregar(new Pelicula("Toy story", 81, Genero.ANIMADA, 4.5));
-        plataforma.agregar(new Pelicula("Avengers: Endgame", 181, Genero.ACCION, 3.9));
+        plataforma.getContenido().addAll(FileUtils.leerContenido());
     }
 }
